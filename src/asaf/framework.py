@@ -1030,7 +1030,11 @@ class Framework(object):
         xi = np.sqrt(np.abs(np.log(eps * cutoff)))
         alpha = np.sqrt(np.abs(np.log(eps * cutoff * xi))) / cutoff
         chi = np.sqrt(-np.log(eps * cutoff * ((2.0 * xi * alpha) ** 2)))
-        kmax = [int(0.25 + box[i] * alpha * chi / np.pi) for i in range(3)]
+        # DL_POLY uses Fortran NINT (round half away from zero), not truncation;
+        # for these positive values NINT(y) == floor(y + 0.5).
+        kmax = [
+            int(np.floor(0.25 + box[i] * alpha * chi / np.pi + 0.5)) for i in range(3)
+        ]
 
         return alpha, kmax
 

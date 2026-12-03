@@ -463,6 +463,20 @@ class TestFileIO:
         )
         assert any(k2 >= k1 for k1, k2 in zip(kmax, kmax2))
 
+    def test_dl_poly_ewald_kmax_rounds_to_nearest(self):
+        """Regression: kmax uses DL_POLY's NINT, not truncation toward zero.
+
+        With cutoff 12.8 and tolerance 1e-5, alpha * chi / pi ~= 0.2024 per
+        Angstrom, so the pre-rounding values are 0.25 + (2.53, 4.05, 3.54).
+        Truncation gave [2, 4, 3]; rounding to nearest gives [3, 4, 4].
+        """
+        alpha, kmax = Framework.dl_poly_ewald(
+            cutoff=12.8, box=(12.5, 20.0, 17.5, 0.0, 0.0, 0.0), tolerance=1e-5
+        )
+
+        assert alpha == pytest.approx(0.219125, rel=1e-5)
+        assert kmax == [3, 4, 4]
+
     def test_write_fstprt(self, orthorhombic_framework, tmp_path, monkeypatch):
         """Test FSTPRT file writing."""
         orthorhombic_framework.set_force_field(
